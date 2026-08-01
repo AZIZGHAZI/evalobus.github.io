@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Calculateur IMC">
+    <link rel="manifest" href="manifest.json">
+    <title>Calculateur IMC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #F0F4FF 0%, #E0E7FF 100%);
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #1F2937;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #6B7280;
+            font-size: 14px;
+        }
+
+        .unit-selector {
+            display: flex;
+            gap: 8px;
+            background: #F3F4F6;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .unit-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6B7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .unit-btn.active {
+            background: #4F46E5;
+            color: white;
+            box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #4F46E5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #4F46E5;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #4338CA;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            padding: 16px 24px;
+            background: #E5E7EB;
+            color: #374151;
+        }
+
+        .btn-secondary:active {
+            background: #D1D5DB;
+            transform: scale(0.98);
+        }
+
+        .result-card {
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .imc-display {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .imc-label {
+            color: #6B7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .imc-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4F46E5;
+        }
+
+        .category-box {
+            background: #F9FAFB;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .category-label {
+            color: #6B7280;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .category-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .conseil-box {
+            background: #EFF6FF;
+            border-left: 4px solid #3B82F6;
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .conseil-text {
+            color: #374151;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .reference-scale {
+            border-top: 1px solid #E5E7EB;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .scale-title {
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .scale-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .scale-label {
+            display: flex;
+            align-items: center;
+        }
+
+        .scale-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6B7280;
+            font-size: 11px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .install-prompt {
+            background: #4F46E5;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .install-prompt.show {
+            display: flex;
+        }
+
+        .install-btn {
+            background: white;
+            color: #4F46E5;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Prompt d'installation -->
+        <div class="install-prompt" id="installPrompt">
+            <span>📱 Installer l'application sur votre écran d'accueil</span>
+            <button class="install-btn" id="installBtn">Installer</button>
+        </div>
+
+        <!-- En-tête -->
+        <div class="card">
+            <div class="header">
+                <div class="icon">🧮</div>
+                <h1>Calculateur d'IMC</h1>
+                <p class="subtitle">Calculez votre Indice de Masse Corporelle</p>
+            </div>
+        </div>
+
+        <!-- Sélecteur d'unité -->
+        <div class="card">
+            <div class="unit-selector">
+                <button class="unit-btn active" data-unit="metric">Métrique (kg/cm)</button>
+                <button class="unit-btn" data-unit="imperial">Impérial (lb/in)</button>
+            </div>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="card">
+            <div class="form-group">
+                <label>⚖️ Poids</label>
+                <input type="number" id="poids" placeholder="Ex: 70" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="form-group">
+                <label>📏 Taille</label>
+                <input type="number" id="taille" placeholder="Ex: 175" step="0.1" inputmode="decimal">
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-primary" id="btnCalculer">Calculer</button>
+                <button class="btn btn-secondary" id="btnReset">Réinitialiser</button>
+            </div>
+        </div>
+
+        <!-- Résultat -->
+        <div class="card result-card" id="resultCard">
+            <div class="imc-display">
+                <div class="imc-label">Votre IMC</div>
+                <div class="imc-value" id="imcValue">--</div>
+            </div>
+
+            <div class="category-box">
+                <div class="category-label">Catégorie</div>
+                <div class="category-value" id="categoryValue">--</div>
+            </div>
+
+            <div class="conseil-box">
+                <div class="conseil-text" id="conseilText">--</div>
+            </div>
+
+            <div class="reference-scale">
+                <div class="scale-title">Échelle de référence IMC:</div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #2563EB;"></span>
+                        Insuffisance pondérale
+                    </span>
+                    <span style="color: #6B7280;">&lt; 18.5</span>
+                </div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #16A34A;"></span>
+                        Poids normal
+                    </span>
+                    <span style="color: #6B7280;">18.5 - 24.9</span>
+                </div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #CA8A04;"></span>
+                        Surpoids
+                    </span>
+                    <span style="color: #6B7280;">25 - 29.9</span>
+                </div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #EA580C;"></span>
+                        Obésité modérée
+                    </span>
+                    <span style="color: #6B7280;">30 - 34.9</span>
+                </div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #DC2626;"></span>
+                        Obésité sévère
+                    </span>
+                    <span style="color: #6B7280;">35 - 39.9</span>
+                </div>
+                <div class="scale-item">
+                    <span class="scale-label">
+                        <span class="scale-dot" style="background: #991B1B;"></span>
+                        Obésité morbide
+                    </span>
+                    <span style="color: #6B7280;">≥ 40</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            ⚠️ Cet outil est informatif. Consultez un professionnel de santé pour un diagnostic précis.
+        </div>
+    </div>
+
+    <script>
+        let currentUnit = 'metric';
+        let deferredPrompt;
+
+        // Gestion des unités
+        document.querySelectorAll('.unit-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentUnit = this.dataset.unit;
+                
+                const poidsInput = document.getElementById('poids');
+                const tailleInput = document.getElementById('taille');
+                
+                if (currentUnit === 'metric') {
+                    poidsInput.placeholder = 'Ex: 70';
+                    tailleInput.placeholder = 'Ex: 175';
+                } else {
+                    poidsInput.placeholder = 'Ex: 154';
+                    tailleInput.placeholder = 'Ex: 69';
+                }
+                
+                resetForm();
+            });
+        });
+
+        // Calculer l'IMC
+        document.getElementById('btnCalculer').addEventListener('click', function() {
+            const poids = parseFloat(document.getElementById('poids').value);
+            const taille = parseFloat(document.getElementById('taille').value);
+
+            if (!poids || !taille || poids <= 0 || taille <= 0) {
+                alert('Veuillez entrer des valeurs valides');
+                return;
+            }
+
+            let imc;
+
+            if (currentUnit === 'metric') {
+                const tailleMetres = taille / 100;
+                imc = poids / (tailleMetres * tailleMetres);
+            } else {
+                imc = (poids / (taille * taille)) * 703;
+            }
+
+            afficherResultat(imc);
+        });
+
+        // Réinitialiser
+        document.getElementById('btnReset').addEventListener('click', resetForm);
+
+        function afficherResultat(imc) {
+            let categorie, conseil, couleur;
+
+            if (imc < 18.5) {
+                categorie = 'Insuffisance pondérale';
+                conseil = 'Consultez un professionnel de santé pour un plan nutritionnel adapté.';
+                couleur = '#2563EB';
+            } else if (imc < 25) {
+                categorie = 'Poids normal';
+                conseil = 'Maintenez votre mode de vie sain avec une alimentation équilibrée et de l\'exercice régulier.';
+                couleur = '#16A34A';
+            } else if (imc < 30) {
+                categorie = 'Surpoids';
+                conseil = 'Envisagez d\'adopter une alimentation plus équilibrée et d\'augmenter votre activité physique.';
+                couleur = '#CA8A04';
+            } else if (imc < 35) {
+                categorie = 'Obésité modérée (Classe I)';
+                conseil = 'Il est recommandé de consulter un médecin pour un suivi personnalisé.';
+                couleur = '#EA580C';
+            } else if (imc < 40) {
+                categorie = 'Obésité sévère (Classe II)';
+                conseil = 'Consultez rapidement un professionnel de santé pour un accompagnement médical.';
+                couleur = '#DC2626';
+            } else {
+                categorie = 'Obésité morbide (Classe III)';
+                conseil = 'Une prise en charge médicale urgente est fortement recommandée.';
+                couleur = '#991B1B';
+            }
+
+            document.getElementById('imcValue').textContent = imc.toFixed(1);
+            document.getElementById('imcValue').style.color = couleur;
+            document.getElementById('categoryValue').textContent = categorie;
+            document.getElementById('categoryValue').style.color = couleur;
+            document.getElementById('conseilText').textContent = 'Conseil: ' + conseil;
+            document.getElementById('resultCard').classList.add('show');
+
+            // Scroll vers le résultat
+            setTimeout(() => {
+                document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function resetForm() {
+            document.getElementById('poids').value = '';
+            document.getElementById('taille').value = '';
+            document.getElementById('resultCard').classList.remove('show');
+        }
+
+        // PWA Installation
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installPrompt').classList.add('show');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                document.getElementById('installPrompt').classList.remove('show');
+            }
+        });
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
